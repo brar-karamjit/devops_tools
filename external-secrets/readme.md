@@ -119,9 +119,12 @@ Purpose: once the secret backend is healthy, Argo CD can safely deploy app manif
 
 | App   | Bitwarden Secret Name        | k8s Secret Key       |
 |-------|------------------------------|----------------------|
-| momo  | django-secret-key       | django-secret-key    |
-| momo  | gemini-api-key          | gemini-api-key       |
+| momo  | django-secret-key            | django-secret-key    |
+| momo  | gemini-api-key               | gemini-api-key       |
 | kiali | kiali-basic-auth-htpasswd    | auth                 |
+| orion | gemini-api-key               | google-api-key       |
+| orion | orion-slack-bot-token        | slack-bot-token      |
+| orion | orion-slack-app-token        | slack-app-token      |
 
 ## Verification After Cluster Rebuild
 

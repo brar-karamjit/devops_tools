@@ -1,0 +1,98 @@
+# File: devops_tools/argocd-apps/orion/deployment.yaml
+# K8s Deployment for Orion — read-only Kubernetes Slack bot (Socket Mode).
+# No Service or Ingress is required because Socket Mode connects outbound to Slack.
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: orion-deployment
+  namespace: orion
+  labels:
+    app: orion
+spec:
+  replicas: 1
+  strategy:
+    type: Recreate
+  selector:
+    matchLabels:
+      app: orion
+  template:
+    metadata:
+      labels:
+        app: orion
+      annotations:
+        sidecar.istio.io/inject: "false"
+    spec:
+      serviceAccountName: orion
+      nodeSelector:
+        kubernetes.io/hostname: worker1
+      affinity:
+        nodeAffinity:
+          preferredDuringSchedulingIgnoredDuringExecution:
+            - weight: 100
+              preference:
+                matchExpressions:
+                  - key: workload
+                    operator: In
+                    values: [platform]
+      securityContext:
+        runAsNonRoot: true
+        runAsUser: 10001
+        runAsGroup: 10001
+      containers:
+        - name: orion
+          image: ghcr.io/brar-karamjit/orion:latest
+          imagePullPolicy: Always
+          ports:
+            - name: health
+              containerPort: 8080
+          env:
+            - name: GOOGLE_API_KEY
+              valueFrom:
+                secretKeyRef:
+                  name: orion-secrets
+                  key: google-api-key
+            - name: SLACK_BOT_TOKEN
+              valueFrom:
+                secretKeyRef:
+                  name: orion-secrets
+                  key: slack-bot-token
+            - name: SLACK_APP_TOKEN
+              valueFrom:
+                secretKeyRef:
+                  name: orion-secrets
+                  key: slack-app-token
+            - name: ORION_MODEL
+              value: "google_genai:gemini-2.5-flash"
+            - name: ORION_HEALTH_PORT
+              value: "8080"
+            # Optional guardrails — uncomment to restrict who/where Orion responds:
+            # - name: SLACK_ALLOWED_USER_IDS
+            #   value: "U0123456789"
+            # - name: SLACK_ALLOWED_CHANNEL_IDS
+            #   value: "C0123456789"
+          readinessProbe:
+            httpGet:
+              path: /readyz
+              port: health
+            initialDelaySeconds: 10
+            periodSeconds: 15
+            failureThreshold: 3
+          livenessProbe:
+            httpGet:
+              path: /healthz
+              port: health
+            initialDelaySeconds: 15
+            periodSeconds: 30
+            failureThreshold: 3
+          resources:
+            requests:
+              cpu: 50m
+              memory: 192Mi
+            limits:
+              cpu: 500m
+              memory: 512Mi
+          securityContext:
+            allowPrivilegeEscalation: false
+            capabilities:
+              drop:
+                - ALL
