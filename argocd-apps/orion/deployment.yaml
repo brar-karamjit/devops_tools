@@ -65,9 +65,10 @@ spec:
               value: "google_genai:gemini-2.5-flash"
             - name: ORION_HEALTH_PORT
               value: "8080"
-            # Optional guardrails — uncomment to restrict who/where Orion responds:
-            # - name: SLACK_ALLOWED_USER_IDS
-            #   value: "U0123456789"
+            # Required: Orion refuses to start without a user allowlist (fail-closed).
+            - name: SLACK_ALLOWED_USER_IDS
+              value: "U0123456789"  # TODO: replace with your Slack user ID
+            # Optional: also restrict to specific channels.
             # - name: SLACK_ALLOWED_CHANNEL_IDS
             #   value: "C0123456789"
           readinessProbe:
