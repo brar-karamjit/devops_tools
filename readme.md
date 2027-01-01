@@ -121,7 +121,7 @@ helm upgrade --install external-secrets external-secrets/external-secrets \
   -f external-secrets/values.yaml \
   --wait
 
-# Fill in caBundle, organizationID, projectID then apply ClusterSecretStore
+# Verify organizationID and projectID, then apply ClusterSecretStore (CA is read from bitwarden-tls-certs via caProvider)
 kubectl apply -f external-secrets/secret-stores/bitwarden-clustersecretstore.yaml
 ```
 

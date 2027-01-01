@@ -76,24 +76,12 @@ helm upgrade --install external-secrets external-secrets/external-secrets \
   --wait
 ```
 
-### 6. Get the CA bundle from the generated TLS secret
+### 6. Apply `bitwarden-clustersecretstore.yaml`
 
-Purpose: extracts the CA data ESO will trust when calling the Bitwarden SDK server over HTTPS.
+Purpose: creates the cluster-wide connection definition ESO uses to know where Bitwarden is and how to read your secrets. It reads the SDK server CA directly from the `bitwarden-tls-certs` Secret via `caProvider`, so no manual `caBundle` copy-paste is needed on rebuilds or cert renewals.
 
-```bash
-kubectl -n external-secrets get secret bitwarden-tls-certs \
-  -o jsonpath='{.data.ca\.crt}'
-```
+Verify these fields match your Bitwarden account:
 
-Paste the base64 output into `caBundle` in `bitwarden-clustersecretstore.yaml`.
-
-### 7. Fill in and apply `bitwarden-clustersecretstore.yaml`
-
-Purpose: creates the cluster-wide connection definition ESO uses to know where Bitwarden is and how to read your secrets.
-
-Set these fields first:
-
-- `caBundle`
 - `organizationID`
 - `projectID`
 
@@ -103,7 +91,7 @@ Then apply it:
 kubectl apply -f external-secrets/secret-stores/bitwarden-clustersecretstore.yaml
 ```
 
-### 8. Verify the `ClusterSecretStore` is ready
+### 7. Verify the `ClusterSecretStore` is ready
 
 Purpose: confirms ESO can reach Bitwarden successfully before any app tries to consume secrets.
 
@@ -111,7 +99,7 @@ Purpose: confirms ESO can reach Bitwarden successfully before any app tries to c
 kubectl get clustersecretstore bitwarden-secretsmanager
 ```
 
-### 9. Install Argo CD after ESO + Bitwarden is working
+### 8. Install Argo CD after ESO + Bitwarden is working
 
 Purpose: once the secret backend is healthy, Argo CD can safely deploy app manifests that include `ExternalSecret` resources.
 
