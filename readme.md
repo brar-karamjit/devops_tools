@@ -5,7 +5,7 @@ Operational runbook for building this cluster from a base k3s setup.
 
 ## Architecture
 
-![High-level cluster and infrastructure architecture](./K8_Cluster.png)
+![High-level cluster and infrastructure architecture](./k8-cluster-architecture.png)
 
 ## Cluster Setup
 
